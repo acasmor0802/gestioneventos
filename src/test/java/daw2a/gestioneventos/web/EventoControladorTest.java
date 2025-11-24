@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean; // Updated import
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -25,13 +25,13 @@ class EventoControladorTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean // Replaced MockBean
     private EventoRepo eventoRepo; // se mantiene en caso de que otros beans lo necesiten
 
-    @MockBean
+    @MockitoBean // Replaced MockBean
     private OrganizadorRepo organizadorRepo;
 
-    @MockBean
+    @MockitoBean // Replaced MockBean
     private EventoServicio eventoServicio; // mock del servicio usado por el controlador
 
     @Autowired

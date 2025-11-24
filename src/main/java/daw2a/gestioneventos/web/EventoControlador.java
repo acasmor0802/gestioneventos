@@ -1,29 +1,20 @@
 package daw2a.gestioneventos.web;
 
 import daw2a.gestioneventos.dominio.Evento;
-import daw2a.gestioneventos.dominio.Organizador;
-import daw2a.gestioneventos.repo.EventoRepo;
-import daw2a.gestioneventos.repo.OrganizadorRepo;
 import daw2a.gestioneventos.servicio.EventoServicio;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/eventos")
 public class EventoControlador {
 
-    private final EventoRepo eventoRepo;
-    private final OrganizadorRepo organizadorRepo;
-
     private final EventoServicio eventoServicio;
 
-    public EventoControlador(EventoRepo eventoRepo, OrganizadorRepo organizadorRepo, EventoServicio eventoServicio) {
-        this.eventoRepo = eventoRepo;
-        this.organizadorRepo = organizadorRepo;
+    public EventoControlador(EventoServicio eventoServicio) {
         this.eventoServicio = eventoServicio;
     }
 

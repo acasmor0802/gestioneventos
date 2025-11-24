@@ -10,79 +10,83 @@ import daw2a.gestioneventos.repo.OrganizadorRepo;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Optional;
-
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EventoServicio {
+
     private final EventoRepo eventoRepo;
     private final OrganizadorRepo organizadorRepo;
+
     public EventoServicio(EventoRepo eventoRepo, OrganizadorRepo organizadorRepo) {
         this.eventoRepo = eventoRepo;
         this.organizadorRepo = organizadorRepo;
     }
 
-    public List<Evento> listarEventos(){
-        List<Evento> lista = eventoRepo.findAll();
-        if(lista.isEmpty()){
+    public List<Evento> listarEventos() {
+        List<Evento> eventos = eventoRepo.findAll();
+        if (eventos.isEmpty()) {
             throw new EventoNoEncontradoException();
         }
-        return lista;
+        return eventos;
     }
 
-    public Evento obtenEventoPorId(Long id){
-        Evento evento = eventoRepo.findById(id).orElseThrow(() -> new EventoNoEncontradoException(id));
-
-        return evento;
+    public Evento obtenEventoPorId(Long id) {
+        return eventoRepo.findById(id)
+                .orElseThrow(() -> new EventoNoEncontradoException(id));
     }
-    public Evento obtenEventoPorNombre(String nombre){
+
+    public Evento obtenEventoPorNombre(String nombre) {
         Evento evento = eventoRepo.findByNombre(nombre);
-        if (evento  == null) {
+        if (evento == null) {
             throw new EventoNoEncontradoException(nombre);
         }
         return evento;
     }
 
-    public Evento crearEvento(Evento evento){
-        // Validar si el evento ya existe por nombre
-        Evento eventoExistente = eventoRepo.findByNombre(evento.getNombre());
-        if (eventoExistente != null) {
+    public Evento crearEvento(Evento evento) {
+        if (eventoRepo.findByNombre(evento.getNombre()) != null) {
             throw new EventoDuplicadoException(evento.getNombre());
         }
-        // Guardar y retornar el evento
         return eventoRepo.save(evento);
     }
 
-    public Evento actualizarEvento(Long id, Evento evento) {
-        Evento eventoActualizado = eventoRepo.findById(id).orElseThrow(()-> new EventoNoEncontradoException(id));
+    public Evento actualizarEvento(Long id, Evento eventoConCambios) {
+        Evento eventoExistente = eventoRepo.findById(id)
+                .orElseThrow(() -> new EventoNoEncontradoException(id));
 
         // Actualizar campos básicos
-        actualizaCamposBasicos(evento, eventoActualizado);
+        actualizaCamposBasicos(eventoConCambios, eventoExistente);
 
         // Actualizar organizador
-        if (evento.getOrganizador() != null) {
-            Optional<Organizador> organizadorOpt = organizadorRepo.findById(evento.getOrganizador().getId());
-            organizadorOpt.ifPresent(eventoActualizado::setOrganizador);
+        if (eventoConCambios.getOrganizador() != null && eventoConCambios.getOrganizador().getId() != null) {
+            Organizador organizador = organizadorRepo.findById(eventoConCambios.getOrganizador().getId())
+                    .orElse(null); // Opcional: manejar excepción si el organizador no se encuentra
+            if (organizador != null) {
+                eventoExistente.setOrganizador(organizador);
+            }
         }
 
         // Actualizar participantes
-        // En lugar de reemplazar la lista
-        if (evento.getParticipantes() != null && !evento.getParticipantes().isEmpty()) {
-            List<Participante> participantesActuales = eventoActualizado.getParticipantes();
+        if (eventoConCambios.getParticipantes() != null && !eventoConCambios.getParticipantes().isEmpty()) {
+            List<Participante> participantesActuales = eventoExistente.getParticipantes();
             if (participantesActuales == null) {
                 participantesActuales = new ArrayList<>();
+            } else {
+                // Asegurar que la lista sea mutable
+                participantesActuales = new ArrayList<>(participantesActuales);
             }
-            // Añadir solo los participantes que no estén ya en la lista
-            for (Participante participante : evento.getParticipantes()) {
+
+            for (Participante participante : eventoConCambios.getParticipantes()) {
                 if (!participantesActuales.contains(participante)) {
                     participantesActuales.add(participante);
                 }
             }
-            eventoActualizado.setParticipantes(participantesActuales);
+            eventoExistente.setParticipantes(participantesActuales);
         }
 
-        return eventoRepo.save(eventoActualizado);
+        return eventoRepo.save(eventoExistente);
     }
 
     private void actualizaCamposBasicos(Evento evento, Evento eventoActualizado) {
